@@ -150,19 +150,13 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-class Topic(BaseModel):
-    """A single research topic loaded from the topics YAML file."""
+class Topic(BaseModel):    
     query: str
     recent: bool = False
     window_days: int = 7
 
 
-def load_topics(path: str = "topics.yaml") -> list[Topic]:
-    """Load research topics from a YAML file.
-
-    Each entry may be either a plain string (treated as an evergreen query)
-    or a mapping with keys: query (required), recent (bool), window_days (int).
-    """
+def load_topics(path: str = "topics.yaml") -> list[Topic]:    
     if not os.path.exists(path):
         raise SystemExit(f"Topics file not found: {path}")
     with open(path, "r", encoding="UTF-8") as f:
@@ -184,8 +178,7 @@ def load_topics(path: str = "topics.yaml") -> list[Topic]:
     return topics
 
 
-def build_planner_input(topic: Topic) -> str:
-    """Wrap a topic's query with date context if it's marked as recent."""
+def build_planner_input(topic: Topic) -> str:    
     if not topic.recent:
         return topic.query
     today = date.today().isoformat()
@@ -206,14 +199,12 @@ async def plan_searches(query: str):
     print(f"Will perform {len(result.final_output.searches)} searches")
     return result.final_output
 
-async def search(item: WebSearchItem):
-    """ Use the search agent to run a web search for each item in the search plan """
+async def search(item: WebSearchItem):   
     prompt = f"Search term: {item.query}\nReason for searching: {item.reason}"
     result = await Runner.run(search_agent, prompt)
     return result.final_output
 
 async def perform_searches(search_plan: WebSearchPlan):
-    """ Call search() for each item in the search plan """
     print("Searching...")
     tasks = [asyncio.create_task(search(item)) for item in search_plan.searches]
     results = await asyncio.gather(*tasks)
@@ -221,7 +212,6 @@ async def perform_searches(search_plan: WebSearchPlan):
     return results
 
 async def write_report(query: str, search_results: list[str]):
-    """ Use the writer agent to write a report based on the search results"""
     print("Thinking about report...")
     prompt = f"Original query: {query}\nSummarized search results: {search_results}"
     result = await Runner.run(writer_agent, prompt)
@@ -229,14 +219,12 @@ async def write_report(query: str, search_results: list[str]):
     return result.final_output
 
 async def send_report_email(report: ReportData):
-    """ Use the email agent to send an email with the report """
     print("Writing email...")
     await Runner.run(email_agent, report.markdown_report)
     print("Email sent")
     return report
 
 def save_report_to_file(report: ReportData, query: str):
-    # Build a unique report filename: reports/YYYY-MM-DD_HHMMSS_<slug>.md
     timestamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     slug = re.sub(r"[^a-z0-9]+", "-", query.lower()).strip("-")[:50] or "report"
     report_path = f"reports/{timestamp}_{slug}.md"
