@@ -1,6 +1,13 @@
 # Research Email
 
-A small Python script that researches a topic on the web, writes a detailed
+IMPORTANT:
+Doing web searches through openai can get expenses, YMMV. I would recommend keeping the models I have here which are less
+expensive until you know you want to use this for real. Also,
+it is also recommended to use the searches parameter and set it
+to 3 or less to reduce token usage, at least until you are ready
+to go live.
+
+A Python script that researches a topic on the web, writes a detailed
 markdown report, converts it to HTML, and emails the result via Gmail.
 
 It uses the [`agents`](https://pypi.org/project/openai-agents/) framework to
@@ -10,14 +17,17 @@ coordinate four specialized LLM agents.
 
 ## Purpose
 
-Given a single research query, the script will:
+Given a list of research topics in `topics.yaml`, the script will, for each
+topic:
 
 1. Plan a small set of focused web searches.
 2. Run those searches in parallel and summarize each result.
 3. Synthesize the summaries into a long-form markdown report.
-4. Convert the report to HTML and email it to the configured recipients.
+4. Save the report to `reports/` with a unique timestamped filename.
+5. Convert the report to HTML and email it to the configured recipients
+   (unless `--no-email` is passed).
 
-Useful for generating an automated daily/weekly briefing on any topic.
+Useful for generating an automated daily/weekly briefing on any set of topics.
 
 ---
 
@@ -108,26 +118,66 @@ EMAIL_CC_RECIPIENT=optional-cc@example.com   # optional
 HOW_MANY_SEARCHES=3
 ```
 
+### Topics file (`topics.yaml`)
+
+The script reads a YAML list of topics. Each entry is either a plain string
+(evergreen query) or a mapping with these keys:
+
+| Key           | Type | Default | Description                                                                                 |
+| ------------- | ---- | ------- | ------------------------------------------------------------------------------------------- |
+| `query`       | str  | —       | The research query (required).                                                              |
+| `recent`      | bool | `false` | If true, today's date and a recent-window instruction are injected into the planner prompt. |
+| `window_days` | int  | `7`     | Only used when `recent: true`. Limits results to the past N days.                           |
+
+Example:
+
+```yaml
+- query: News about the games this week for the Atlanta Braves
+  recent: true
+  window_days: 7
+
+- query: Major cybersecurity incidents this week
+  recent: true
+  window_days: 7
+
+# Evergreen (no date injection):
+- History of the Saturn V rocket
+```
+
 ---
 
 ## Running
 
-```powershell
-# Install deps (uses pyproject.toml)
-pip install -e .
+Install dependencies (managed by [uv](https://docs.astral.sh/uv/)):
 
-# Run
-# Interactive (prompts for query)
+```powershell
+uv sync
+```
+
+Run the script. The query list comes from `topics.yaml`; the only CLI options
+are how many searches per topic and whether to actually send the email.
+
+```powershell
+# Run all topics in topics.yaml, email each report
 python research-creator.py
 
-# One-shot query (quote it if it has spaces)
-python research-creator.py "Latest AI agent frameworks 2026"
+# Skip email, just save reports to disk
+python research-creator.py --no-email
 
-# More searches, skip email
-python research-creator.py "Latest LLM releases" -n 5 --no-email
+# More searches per topic
+python research-creator.py -n 5
 
-# Also save to a custom path (in addition to the auto-saved reports/ file)
-python research-creator.py "Cybersecurity news" -o my-report.md
+# Use a different topics file
+python research-creator.py -f daily.yaml
 
 # Show built-in help
 python research-creator.py -h
+```
+
+### CLI arguments
+
+| Flag                  | Default       | Description                                                 |
+| --------------------- | ------------- | ----------------------------------------------------------- |
+| `-n`, `--searches`    | `3` (or env)  | Number of web searches the planner produces per topic.      |
+| `--no-email`          | off           | Skip the email step; reports are still saved to `reports/`. |
+| `-f`, `--topics-file` | `topics.yaml` | Path to the topics YAML file.                               |
