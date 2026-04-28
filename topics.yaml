@@ -1,0 +1,19 @@
+# Research topics. Each entry is either:
+#   - a plain string  -> evergreen query (no date injection)
+#   - a mapping       -> with keys:
+#         query        (required) the research query
+#         recent       (optional, default false) inject today's date and a
+#                      time-window instruction into the planner prompt
+#         window_days  (optional, default 7) only used when recent: true
+
+- query: News about the games this week for the Atlanta Braves
+  recent: true
+  window_days: 7
+
+- query: Major cybersecurity incidents this week
+  recent: true
+  window_days: 7
+
+- query: Major news items for the last 24 hours
+  recent: true
+  window_days: 1
