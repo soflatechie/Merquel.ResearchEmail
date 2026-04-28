@@ -1,7 +1,7 @@
 # Research Email
 
 IMPORTANT:
-Doing web searches through openai can get expenses, YMMV. I would recommend keeping the models I have here which are less
+Doing web searches through OpenAI can get expensive, YMMV. I would recommend keeping the models I have here which are less
 expensive until you know you want to use this for real. Also,
 it is also recommended to use the searches parameter and set it
 to 3 or less to reduce token usage, at least until you are ready
