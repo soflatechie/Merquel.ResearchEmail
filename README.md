@@ -1,4 +1,6 @@
 # Research Email
+NOTE:
+The base script was part of Udemy Course - The Complete AgentAI and MCP Course by Ed Donner.
 
 IMPORTANT:
 Doing web searches through OpenAI can get expensive, YMMV. I would recommend keeping the models I have here which are less
